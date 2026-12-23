@@ -1,0 +1,59 @@
+# ============================================================
+# MQTT Security Lab - containerized testbed
+#
+# Pick ONE profile per run via the PROFILE variable:
+#   PROFILE=c0_insecure  docker compose up broker
+#   PROFILE=c1_auth      docker compose up broker
+#   PROFILE=c2_tls       docker compose up broker
+#   PROFILE=c3_hardened  docker compose up broker
+#
+# The attacker and clients run on an isolated bridge network so
+# nothing leaves your machine.
+# ============================================================
+services:
+  broker:
+    image: eclipse-mosquitto:2.0
+    container_name: mqtt-broker
+    command: mosquitto -c /mosquitto/config/${PROFILE:-c0_insecure}/mosquitto.conf
+    ports:
+      - "1883:1883"     # plaintext (c0/c1)
+      - "8883:8883"     # TLS (c2/c3)
+    volumes:
+      - ./broker/config:/mosquitto/config:ro
+      - ./broker/certs:/mosquitto/certs:ro
+    networks:
+      - labnet
+
+  # Attacker / tooling container (Kali-like). Shares the net with the broker.
+  attacker:
+    build: ./attacks
+    container_name: mqtt-attacker
+    depends_on:
+      - broker
+    volumes:
+      - ./attacks:/attacks
+      - ./results:/results
+      - ./broker/certs:/certs:ro
+    networks:
+      - labnet
+    # keep it alive; run attacks with `docker compose exec attacker python3 ...`
+    command: sleep infinity
+
+  # Legitimate publisher/subscriber pair for baseline + "victim" traffic.
+  clients:
+    build: ./attacks
+    container_name: mqtt-clients
+    depends_on:
+      - broker
+    volumes:
+      - ./attacks:/attacks
+      - ./benchmark:/benchmark
+      - ./broker/certs:/certs:ro
+    networks:
+      - labnet
+    command: sleep infinity
+
+networks:
+  labnet:
+    driver: bridge
+    internal: true     # no route to the outside world

@@ -1,0 +1,22 @@
+# ACL: least privilege per role.
+# sensor_* can only publish its own telemetry topic.
+# dashboard can only read telemetry, never write.
+# No one gets '#' wildcard access.
+
+user sensor_temp
+topic write home/livingroom/temperature
+
+user sensor_door
+topic write home/frontdoor/contact
+
+user dashboard
+topic read home/+/temperature
+topic read home/+/contact
+
+user actuator_ac
+topic read home/livingroom/temperature
+topic write home/livingroom/ac
+
+# admin: full access (kept out of normal operation)
+user admin
+topic readwrite #

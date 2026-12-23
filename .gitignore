@@ -1,0 +1,11 @@
+# never commit private keys or generated secrets
+broker/certs/*.key
+broker/certs/*.srl
+broker/config/*/passwordfile
+__pycache__/
+*.pyc
+results/*.csv
+!results/.gitkeep
+
+# IDE files
+.idea/

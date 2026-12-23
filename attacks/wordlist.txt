@@ -1,0 +1,12 @@
+password
+admin
+root
+123456
+qwerty
+0000
+1234
+mqtt
+letmein
+iot
+test
+changeme
